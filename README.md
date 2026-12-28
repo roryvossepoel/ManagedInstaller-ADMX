@@ -1,96 +1,132 @@
-# App Control for Business Managed Installer Toolkit
+<div align="center">
 
-Manage Managed Installers for App Control for Business through Microsoft Intune. The toolkit provides detection and remediation scripts with two configuration modes: ADMX-backed policy settings or an embedded JSON configuration for deployments that don't use a custom ADMX.
+# Managed Installer Toolkit
 
-Managed Installer is a powerful but underused Windows trust mechanism. Intune's built-in controls currently expose only the Intune Management Extension as a Managed Installer. This toolkit makes additional, deliberately selected installer and update services centrally configurable while keeping every trust decision explicit.
+**Publisher-scoped Managed Installer rules for App Control for Business**
 
-The initiative is intended to help organizations develop a more practical trust model and adopt App Control for Business more broadly. App Control for Business provides an important barrier against unknown and malicious software, while Managed Installer can reduce the operational burden of authorizing legitimate software delivery paths.
+Control selected installer and updater processes using a reusable ADMX template or embedded configuration, with Intune detection and remediation to reconcile the local AppLocker policy.
 
-The toolkit manages the Managed Installer component used by App Control for Business. It does not create, modify, convert, or deploy the App Control for Business policies themselves.
+[![Validate](https://github.com/roryvossepoel/ManagedInstaller-ADMX/actions/workflows/validate.yml/badge.svg)](https://github.com/roryvossepoel/ManagedInstaller-ADMX/actions/workflows/validate.yml)
+[![Latest release](https://img.shields.io/github/v/release/roryvossepoel/ManagedInstaller-ADMX?display_name=tag)](https://github.com/roryvossepoel/ManagedInstaller-ADMX/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2563eb)](LICENSE)
 
-## Release status
+[Quick start](#quick-start) · [Architecture](docs/architecture.md) · [Intune deployment](docs/deployment-intune.md) · [Examples](library/managed-installers.md) · [Troubleshooting](docs/troubleshooting.md)
 
-The current stable toolkit version is **1.1.1**. The toolkit supports both ADMX-backed Policy mode and ADMX-free Embedded mode. See [CHANGELOG.md](CHANGELOG.md) for release notes or [download the v1.1.1 distribution ZIP](https://github.com/roryvossepoel/ManagedInstaller-ADMX/releases/download/v1.1.1/ManagedInstaller-ADMX-v1.1.1.zip).
+</div>
 
-The toolkit deliberately contains no built-in product presets. The ADMX provides twenty reusable Managed Installer rule slots; administrators copy verified values from the [Managed Installer library](library/managed-installers.md), or collect values from their own signed installer.
+---
 
-## Why this design
+> [!IMPORTANT]
+> **This toolkit configures Managed Installer tracking; it does not deploy or enforce an App Control for Business policy.** To authorize files through their Managed Installer origin, a separate App Control policy must enable rule option **13 — Enabled: Managed Installer**. Use an audit-first pilot before enforcing App Control.
 
-- The ADMX remains stable when vendors change versions, product names, or signing details.
-- Detection and remediation contain no vendor catalog and have no internet dependency.
-- Every tenant explicitly controls the exact publisher rule it trusts.
-- Library entries can evolve independently and are examples, not remotely applied configuration.
+## At a glance
 
-## Policy layout
+| Capability | What it provides |
+| --- | --- |
+| **20 reusable rule slots** | One publisher/product/binary/minimum-version condition per machine-scoped ADMX policy |
+| **Two configuration modes** | Imported ADMX + Intune profile (**Policy**) or local script JSON (**Embedded**) |
+| **Desired-state reconciliation** | Intune detection checks the effective rules; remediation applies the configured collection |
+| **Stable slot identities** | Editing slot 04 updates its rule instead of creating duplicates |
+| **Explicit trust decisions** | No vendor presets, no automatic GitHub catalog updates, and no outbound dependency |
+| **Lifecycle management** | Disabling or unconfiguring a slot removes its previously managed rule during the next assigned remediation |
 
-```text
-Managed Installers
-├── Managed Installer 01
-├── ...
-└── Managed Installer 20
+The [v1.1.1 release](https://github.com/roryvossepoel/ManagedInstaller-ADMX/releases/tag/v1.1.1) is the current stable distribution. The repository may contain changes still under review; use a tagged release for production deployments.
+
+## How it works
+
+```mermaid
+flowchart TB
+    A["Admin selects trusted installer metadata"]
+    A --> B{"Configuration mode"}
+    B -->|Policy| C["Imported ADMX profile<br/>20 machine rule slots"]
+    B -->|Embedded| D["JSON in both scripts"]
+    C --> E["Registry-backed intent"]
+    E --> F["Detection + remediation"]
+    D --> F
+    F --> G["AppLocker Managed Installer rules"]
+    G --> H["Windows tracks designated installer processes"]
+    H --> I["Eligible newly written files<br/>receive an origin claim"]
+    J["Separate App Control policy<br/>option 13 enabled"] --> K["App Control evaluation"]
+    I --> K
+    K --> L["Origin may authorize execution<br/>unless a deny rule takes precedence"]
 ```
 
-Each slot contains Display name, Publisher name, Product name, Binary name, and Minimum version. Slots use stable generated rule IDs, so changing a field updates the existing slot instead of accumulating rules. The ADMX only writes configuration values; detection and remediation implement the rules in AppLocker. An App Control for Business policy with Managed Installer enabled (option 13) is a separate prerequisite.
+The ADMX writes configuration values only. The scripts validate those values and reconcile the Windows AppLocker **ManagedInstaller** rule collection. Windows tracks matching installer processes; App Control independently decides whether to trust eligible origin claims. Existing files are **not retroactively tagged**.
+
+**Important:** Windows honors Managed Installer origin claims only on the **Windows OS volume**. Installation to another volume requires other App Control authorization rules. See [Microsoft's Managed Installer documentation](https://learn.microsoft.com/windows/security/application-security/application-control/app-control-for-business/design/configure-authorized-apps-deployed-with-a-managed-installer).
+
+## Choose a configuration mode
+
+| | Policy mode (default) | Embedded mode |
+| --- | --- | --- |
+| Configuration source | Imported ADMX settings in Intune | JSON block inside **both** PowerShell scripts |
+| Best suited for | Centrally edited device configuration profiles | Environments that avoid custom ADMX imports |
+| Rule identity | Fixed slots 01–20 | Fixed slot identifiers from JSON |
+| Configuration drift | Detected against the ADMX-backed registry intent | Compare configuration version and SHA-256 fingerprint |
+| Required runtime | Detection + remediation, as SYSTEM | Detection + remediation, as SYSTEM |
+
+Only one mode is active at a time; **there is no fallback**. The mode in the detection script must match the remediation script.
 
 ## Quick start
 
-Choose one configuration mode and use the same mode in both scripts.
+1. **Review the trust boundary.** Choose a dedicated signed installer or updater whose execution, download sources, arguments and installation location are controlled. Verify its publisher details against the actual deployed binary.
+2. **Configure one mode.** Import [ManagedInstallers.admx](admx/ManagedInstallers.admx) with its [en-US ADML](admx/en-US/ManagedInstallers.adml) and enable one rule slot, **or** configure identical Embedded JSON in both scripts.
+3. **Deploy detection and remediation.** Use [Detect-ManagedInstallers.ps1](scripts/Detect-ManagedInstallers.ps1) and [Remediate-ManagedInstallers.ps1](scripts/Remediate-ManagedInstallers.ps1) in Intune Remediations, running as **SYSTEM** in **64-bit PowerShell**.
+4. **Configure App Control separately.** Deploy an App Control for Business policy with option **13**. Prefer audit mode for the pilot.
+5. **Validate end-to-end.** Check effective AppLocker rules, install a fresh test application using the chosen installer, inspect the origin claim, and review App Control audit/enforcement events.
 
-### Policy mode (default)
+Follow the [complete Intune deployment guide](docs/deployment-intune.md) or [Embedded mode guide](docs/embedded-configuration.md) before production use.
 
-1. Import `admx/ManagedInstallers.admx` and `admx/en-US/ManagedInstallers.adml` into Intune.
-2. Create a device configuration profile from the imported administrative template.
-3. Enable at least one **Managed Installer 01–20** setting and enter all five fields. You can copy an example from the [library](library/managed-installers.md).
-4. Deploy `scripts/Detect-ManagedInstallers.ps1` and `scripts/Remediate-ManagedInstallers.ps1` as an Intune Remediation, running as SYSTEM in 64-bit PowerShell.
-5. Start with a test group and verify the effective AppLocker policy before broad deployment.
+## A Managed Installer rule
 
-### Embedded mode (without ADMX)
+Each enabled ADMX slot contains **five required fields**:
 
-1. Open both PowerShell scripts.
-2. Set `$configurationMode = 'Embedded'` in both scripts.
-3. Replace `$embeddedManagedInstallersJson` with the same desired rules in both scripts.
-4. Give `$embeddedConfigurationVersion` the same value in both scripts.
-5. Deploy both scripts as an Intune Remediation, running as SYSTEM in 64-bit PowerShell.
-6. Confirm that detection and remediation report the same configuration fingerprint.
+| Field | Fictional example | Purpose |
+| --- | --- | --- |
+| Name | `Example Software Agent` | Operator-friendly rule name |
+| Publisher | `O=EXAMPLE ORGANIZATION, C=US` | Exact publisher identity |
+| Product | `EXAMPLE SOFTWARE AGENT` | Exact signed product identity |
+| Binary | `EXAMPLEAGENT.EXE` | Executable name, not a path |
+| MinimumVersion | `1.0.0.0` | Four-part minimum version; upper bound is `*` |
 
-See [Embedded configuration](docs/embedded-configuration.md) for the complete procedure and safety behavior.
+The values above are illustrative, **not** a trusted preset. Use [the metadata collection guide](docs/retrieving-publisher-information.md) to obtain values and review [custom rule validation](docs/custom-rules.md).
 
-Each rule is three-state. **Enabled** creates or updates that rule. **Disabled** and **Not configured** both cause a previously managed rule in that slot to be removed during remediation. Use Disabled when you want the configuration profile to express an explicit off-state; use Not configured when the slot no longer needs to be represented in the profile.
+## Rule lifecycle
 
-The ADMX configuration is authoritative for the complete Managed Installer collection. Detection reports every additional Managed Installer rule as noncompliant, and remediation removes all existing local Managed Installer rules before applying the enabled slots. Unrelated rules in the EXE, DLL, MSI, Script, and packaged-app collections are preserved.
+| ADMX state | Desired state | Effect after remediation |
+| --- | --- | --- |
+| **Enabled** | Include this slot's rule | Create or update its publisher condition |
+| **Disabled** | Exclude the slot | Remove its previously managed rule |
+| **Not configured** | Exclude the slot | Remove its previously managed rule |
 
-## Updating an already imported ADMX
+**Removal requires the remediation to remain assigned and run successfully.** Deleting the ADMX profile and remediation at the same time may leave previously written AppLocker rules on devices.
 
-Microsoft Intune does **not** replace an imported ADMX in place when its namespace and settings already exist. Importing an updated copy with the same namespace can fail with a duplicate namespace error. This also applies when the update only improves the ADML help text.
+## Security and coexistence
 
-- Existing deployments do **not** need to reimport this cosmetic ADMX/ADML polish to continue working. The namespace, 20 policy identities, field IDs, and registry layout remain unchanged.
-- For a new environment, import the current ADMX/ADML pair.
-- To migrate an existing import, plan a controlled replacement: inventory and back up the existing profile settings and assignments, delete dependent profiles and the old imported template, import the new pair, recreate the profile, then pilot validation. Do not remove the remediation assignment before verifying the resulting rule state.
-- A separately versioned namespace is another option for a future breaking template, but requires an explicit migration plan; do not run two profiles that both manage the same slots.
+> [!WARNING]
+> **Exclusive Managed Installer collection ownership.** The toolkit treats the entire local AppLocker `ManagedInstaller` collection as its desired state, not just rules it originally created. It can remove other local Managed Installer rules during reconciliation. **Do not assume it can safely run alongside Intune's built-in policy that designates the Intune Management Extension as a Managed Installer**, or alongside another AppLocker/MDM/GPO source managing the same collection. Evaluate policy ownership and conflicts in a pilot first.
 
-See [Intune deployment](docs/deployment-intune.md) and [Microsoft's imported ADMX replacement guidance](https://learn.microsoft.com/intune/intune-service/configuration/administrative-templates-import-custom#replace-existing-admx-files).
+- **Narrow the trust boundary.** Publisher conditions are not a guarantee of harmless installation. The scripts validate rule fields; they do **not** cryptographically verify an installed executable's signature or the safety of everything it can write.
+- **Expect operational limitations.** Files installed before tracking was enabled have no retroactive MI origin. Self-updates, process-tree breaks, and installations to non-OS volumes may require explicit App Control allow rules.
+- **Preserve other AppLocker rules.** Remediation is designed to preserve unrelated EXE, DLL, MSI, Script, and packaged-app rules. Test coexistence with existing security baselines.
+- **Keep enforcement separate.** Managed Installer origins alone do not enable App Control enforcement, override explicit deny rules, or authorize kernel drivers.
 
-## Safety boundaries
+See [Security policy](SECURITY.md), [architecture and policy ownership](docs/architecture.md), and the [Microsoft platform reference](https://learn.microsoft.com/windows/security/application-security/application-control/app-control-for-business/design/configure-authorized-apps-deployed-with-a-managed-installer).
 
-The scripts accept signed publisher rules only. They reject wildcards, paths, and a configurable blocklist of high-risk generic executables. A Managed Installer is a trust boundary: software launched by it can receive Managed Installer origin, so use the narrowest practical publisher, product, executable, and minimum version.
+## Updating an existing Intune ADMX import
+
+Intune cannot import a second copy of this template with the same namespace and settings. Existing deployments **do not need to reimport** cosmetic ADMX/ADML changes to continue working. When a replacement is necessary, deleting dependent profiles and the existing import is part of the Microsoft-documented process; plan the transition and retain remediation until the final state is verified. See [migration guidance](docs/deployment-intune.md#replacing-an-existing-imported-template).
 
 ## Documentation
 
-- [Managed Installer library](library/managed-installers.md)
-- [FAQ](docs/faq.md)
-- [Architecture](docs/architecture.md)
-- [Intune deployment](docs/deployment-intune.md)
-- [Detection and remediation](docs/detection-and-remediation.md)
-- [Embedded configuration without ADMX](docs/embedded-configuration.md)
-- [Creating Managed Installer rules](docs/custom-rules.md)
-- [Retrieving publisher information](docs/retrieving-publisher-information.md)
-- [Troubleshooting](docs/troubleshooting.md)
-- [Related resources and acknowledgements](docs/resources-and-acknowledgements.md)
+| Start here | Operate and troubleshoot |
+| --- | --- |
+| [Architecture & trust boundaries](docs/architecture.md) | [Detection and remediation](docs/detection-and-remediation.md) |
+| [Intune deployment](docs/deployment-intune.md) | [Troubleshooting](docs/troubleshooting.md) |
+| [Embedded configuration](docs/embedded-configuration.md) | [Frequently asked questions](docs/faq.md) |
+| [Creating and validating rules](docs/custom-rules.md) | [Managed Installer example library](library/managed-installers.md) |
+| [Retrieving publisher metadata](docs/retrieving-publisher-information.md) | [Related resources & acknowledgements](docs/resources-and-acknowledgements.md) |
 
-## Versioning and contributions
+## Versioning and contribution
 
-This project follows [Semantic Versioning](https://semver.org/). Library-only corrections can be released without changing the ADMX or scripts. Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## License
-
-[MIT](LICENSE)
+The project follows [Semantic Versioning](https://semver.org/). Policy slots retain their registry identities across nonbreaking releases. Review [the changelog](CHANGELOG.md), [contribution guide](CONTRIBUTING.md), and [license](LICENSE). Contributions and narrowly scoped issue reports are welcome.
