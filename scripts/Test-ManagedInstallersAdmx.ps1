@@ -125,7 +125,7 @@ $fieldIndex = 0
 foreach ($entry in $expectedFields.GetEnumerator()) {
     $box = $boxes[$fieldIndex]
     Assert-Condition ([string]$box.refId -ceq $entry.Key) "Presentation field $fieldIndex must be '$($entry.Key)'."
-    Assert-Condition (-not [string]::IsNullOrWhiteSpace($box.label.InnerText)) "Missing label for '$($entry.Key)'."
+    Assert-Condition (-not [string]::IsNullOrWhiteSpace([string]$box.label)) "Missing label for '$($entry.Key)'."
     $fieldIndex++
 }
 
