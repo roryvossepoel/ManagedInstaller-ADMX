@@ -1,18 +1,18 @@
-<div align="center">
-
 # Managed Installer Toolkit
 
-**Publisher-scoped Managed Installer rules for App Control for Business**
+![Managed Installer Toolkit — controlled trust for Windows app delivery](docs/images/managed-installer-banner.svg)
 
-Control selected installer and updater processes using a reusable ADMX template or embedded configuration, with Intune detection and remediation to reconcile the local AppLocker policy.
+<div align="center">
 
 [![Validate](https://github.com/roryvossepoel/ManagedInstaller-ADMX/actions/workflows/validate.yml/badge.svg)](https://github.com/roryvossepoel/ManagedInstaller-ADMX/actions/workflows/validate.yml)
-[![Latest release](https://img.shields.io/github/v/release/roryvossepoel/ManagedInstaller-ADMX?display_name=tag)](https://github.com/roryvossepoel/ManagedInstaller-ADMX/releases/latest)
-[![License: MIT](https://img.shields.io/badge/license-MIT-2563eb)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/roryvossepoel/ManagedInstaller-ADMX?display_name=tag&color=39BCC7&labelColor=18394D)](https://github.com/roryvossepoel/ManagedInstaller-ADMX/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-B8EB7D?labelColor=18394D)](LICENSE)
 
-[Quick start](#quick-start) · [Architecture](docs/architecture.md) · [Intune deployment](docs/deployment-intune.md) · [Examples](library/managed-installers.md) · [Troubleshooting](docs/troubleshooting.md)
+**[Quick start](#quick-start) · [Documentation](docs/README.md) · [Architecture](docs/architecture.md) · [Intune deployment](docs/deployment-intune.md) · [Examples](library/managed-installers.md) · [Troubleshooting](docs/troubleshooting.md)**
 
 </div>
+
+**Publisher-scoped Managed Installer rules for App Control for Business.** Control selected installer and updater processes using a reusable ADMX template or embedded configuration, with Intune detection and remediation to reconcile the local AppLocker policy.
 
 ---
 
@@ -34,22 +34,10 @@ The [v1.1.1 release](https://github.com/roryvossepoel/ManagedInstaller-ADMX/rele
 
 ## How it works
 
-```mermaid
-flowchart TB
-    A["Admin selects trusted installer metadata"]
-    A --> B{"Configuration mode"}
-    B -->|Policy| C["Imported ADMX profile<br/>20 machine rule slots"]
-    B -->|Embedded| D["JSON in both scripts"]
-    C --> E["Registry-backed intent"]
-    E --> F["Detection + remediation"]
-    D --> F
-    F --> G["AppLocker Managed Installer rules"]
-    G --> H["Windows tracks designated installer processes"]
-    H --> I["Eligible newly written files<br/>receive an origin claim"]
-    J["Separate App Control policy<br/>option 13 enabled"] --> K["App Control evaluation"]
-    I --> K
-    K --> L["Origin may authorize execution<br/>unless a deny rule takes precedence"]
-```
+![Managed Installer Toolkit architecture — configure the rules, reconcile the AppLocker policy, then evaluate eligible origin through a separate App Control policy](docs/images/managed-installer-architecture.svg)
+
+[Explore the complete trust model](docs/architecture.md) · [Review the security boundaries](SECURITY.md)
+
 
 The ADMX writes configuration values only. The scripts validate those values and reconcile the Windows AppLocker **ManagedInstaller** rule collection. Windows tracks matching installer processes; App Control independently decides whether to trust eligible origin claims. Existing files are **not retroactively tagged**.
 
@@ -101,6 +89,8 @@ The values above are illustrative, **not** a trusted preset. Use [the metadata c
 
 **Removal requires the remediation to remain assigned and run successfully.** Deleting the ADMX profile and remediation at the same time may leave previously written AppLocker rules on devices.
 
+![Managed Installer ADMX rule lifecycle — Enabled creates or updates, while Disabled and Not configured remove the previously deployed rule after remediation](docs/images/managed-installer-rule-lifecycle.svg)
+
 ## Security and coexistence
 
 > [!WARNING]
@@ -121,8 +111,8 @@ Intune cannot import a second copy of this template with the same namespace and 
 
 | Start here | Operate and troubleshoot |
 | --- | --- |
-| [Architecture & trust boundaries](docs/architecture.md) | [Detection and remediation](docs/detection-and-remediation.md) |
-| [Intune deployment](docs/deployment-intune.md) | [Troubleshooting](docs/troubleshooting.md) |
+| [Documentation index](docs/README.md) | [Detection and remediation](docs/detection-and-remediation.md) |
+| [Architecture & trust boundaries](docs/architecture.md) | [Troubleshooting](docs/troubleshooting.md) |
 | [Embedded configuration](docs/embedded-configuration.md) | [Frequently asked questions](docs/faq.md) |
 | [Creating and validating rules](docs/custom-rules.md) | [Managed Installer example library](library/managed-installers.md) |
 | [Retrieving publisher metadata](docs/retrieving-publisher-information.md) | [Related resources & acknowledgements](docs/resources-and-acknowledgements.md) |
