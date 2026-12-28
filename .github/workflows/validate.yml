@@ -13,26 +13,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Parse ADMX and ADML XML
+      - name: Validate ADMX/ADML policy contract
         shell: pwsh
-        run: |
-          [xml]$admx = Get-Content -Raw ./admx/ManagedInstallers.admx
-          [xml]$adml = Get-Content -Raw ./admx/en-US/ManagedInstallers.adml
-
-          $presentations = @{}
-          foreach ($presentation in $adml.policyDefinitionResources.resources.presentationTable.presentation) {
-            $presentations[$presentation.id] = $presentation
-          }
-
-          foreach ($policy in $admx.policyDefinitions.policies.policy) {
-            if (-not $policy.elements) { continue }
-            if ($policy.presentation -notmatch '^\$\(presentation\.([^)]+)\)$') {
-              throw "Policy $($policy.name) has elements but no valid presentation reference."
-            }
-            if (-not $presentations.ContainsKey($Matches[1])) {
-              throw "Missing presentation $($Matches[1]) for policy $($policy.name)."
-            }
-          }
+        run: ./scripts/Test-ManagedInstallersAdmx.ps1
 
       - name: Parse PowerShell scripts
         shell: pwsh
