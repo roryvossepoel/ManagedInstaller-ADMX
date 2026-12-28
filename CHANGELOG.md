@@ -6,6 +6,18 @@ The project follows [Semantic Versioning](https://semver.org/). Git tags use the
 
 ## [Unreleased]
 
+### Changed
+
+- Format the ADMX policy definitions for maintainability without changing the existing 20-slot registry contract.
+- Improve ADML labels and help text to clarify policy scope, prerequisites, rule removal, and Managed Installer trust risks.
+- Extend CI validation to enforce policy names, registry keys, field types, required values, and ADMX/ADML resource references.
+- Document the supported Intune ADMX replacement process and the implications for existing configuration profiles.
+
+### Fixed
+
+- Correct the source `VERSION` marker to the already released toolkit version 1.1.1.
+- Correct the description of Not configured rule removal in the custom-rules documentation.
+
 ## [1.1.1] - 2026-08-25
 
 ### Fixed
@@ -101,7 +113,9 @@ First prerelease of the App Control for Business Managed Installer Toolkit.
 - The toolkit manages the AppLocker Managed Installer configuration used by App Control for Business.
 - It does not create, inspect, modify, convert, or deploy App Control for Business policies.
 
-[Unreleased]: https://github.com/roryvossepoel/ManagedInstaller-ADMX/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/roryvossepoel/ManagedInstaller-ADMX/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/roryvossepoel/ManagedInstaller-ADMX/compare/v1.1.0...v1.1.1
+[1.1.0]: https://github.com/roryvossepoel/ManagedInstaller-ADMX/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/roryvossepoel/ManagedInstaller-ADMX/compare/v0.1.3...v1.0.0
 [0.1.3]: https://github.com/roryvossepoel/ManagedInstaller-ADMX/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/roryvossepoel/ManagedInstaller-ADMX/compare/v0.1.1...v0.1.2
