@@ -14,7 +14,7 @@ Use metadata collected with `Get-AppLockerFileInformation`; see [Retrieve publis
 
 ## Slot identity and state
 
-Slot IDs are deterministic and based on the slot number, not its current contents. Editing Managed Installer 04 therefore updates slot 04 instead of leaving an orphaned rule. Disabling the slot removes its rule during the next remediation. Not Configured leaves that slot unmanaged.
+Slot IDs are deterministic and based on the slot number, not its current contents. Editing Managed Installer 04 therefore updates slot 04 instead of leaving an orphaned rule. Setting a slot to **Disabled** or **Not configured** excludes it from the authoritative desired state. The next assigned remediation removes its previously managed rule, including when it was the last enabled slot. Keep remediation assigned until cleanup is verified.
 
 Don't use one slot for multiple executables. Each binary needs its own publisher condition and slot.
 
