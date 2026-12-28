@@ -24,13 +24,19 @@ There is intentionally no automatic fallback from Policy to Embedded mode. An ex
 
 Classic ADMX presentation elements cannot dynamically add repeated structured records. Twenty fixed, clearly labeled slots provide native fields and predictable registry locations without asking administrators to paste JSON into Group Policy or Intune.
 
-Twenty is a practical default, not a platform limit. If an environment needs more, add matching `Rule21` (and later) policy definitions to the ADMX, add their display strings to every ADML language file, and increase `$ruleSlotCount` in both PowerShell scripts. Keep the two-digit registry layout (`Rules\21`) and never renumber existing slots, because the slot number determines rule identity. Validate the XML and both scripts after the change.
+Twenty is a practical default, not a platform limit. If an environment needs more, add matching `Rule21` (and later) policy definitions to the ADMX, add their display strings to every ADML language file, and increase `$ruleSlotCount` in both PowerShell scripts. Keep the two-digit registry layout (`Rules\21`) and never renumber existing slots, because the slot number determines rule identity. Update the policy-contract validator in `scripts/Test-ManagedInstallersAdmx.ps1` when intentionally extending beyond the supported 20-slot contract, and validate the XML and both scripts after the change.
 
 For a broadly shared repository, keeping twenty slots avoids an unwieldy Administrative Templates interface. Environments regularly needing many more Managed Installers should first review whether every process truly needs this trust boundary; a separate generated configuration or policy-management solution may then be more maintainable than hundreds of ADMX fields.
 
 ## What happens when I change a slot?
 
 Each slot has a stable rule ID derived from its slot number. Remediation rebuilds the Managed Installer collection from the enabled slots, so field changes do not create duplicates.
+
+## Can I update an imported ADMX without recreating Intune profiles?
+
+Not currently. Intune rejects a second import with an existing namespace and settings. The documented replacement process involves deleting dependent configuration profiles and the imported ADMX before importing the updated pair. The source polish does not change policy identities or registry mappings, so existing environments can continue using their current import without losing functionality. A change to a vendor's signing metadata only requires updating the relevant rule slot, not the ADMX.
+
+See the [Intune deployment and migration guidance](deployment-intune.md#replacing-an-existing-imported-template) and [Microsoft's instructions](https://learn.microsoft.com/intune/intune-service/configuration/administrative-templates-import-custom#replace-existing-admx-files).
 
 ## How do I remove a Managed Installer rule?
 
