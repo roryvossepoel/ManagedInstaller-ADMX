@@ -15,6 +15,25 @@ There is no automatic fallback between modes. The same mode and, for Embedded mo
 | A slot Disabled or changed to Not configured | Checks that its rule is absent | Removes the rule |
 | All configured slots Disabled | Checks that Managed Installer or toolkit infrastructure rules are absent | Removes all Managed Installer rules and toolkit infrastructure rules |
 
+## Reconciliation decision flow
+
+```mermaid
+flowchart TD
+    A["Read Policy or Embedded configuration"] --> B["Validate desired rule set"]
+    B --> C{"Any enabled rules?"}
+    C -->|No| D{"Any local MI or toolkit<br/>infrastructure rules remain?"}
+    D -->|No| E["Compliant: no changes"]
+    D -->|Yes| F["Remove local Managed Installer<br/>and toolkit infrastructure rules"]
+    F --> G["Verify no remaining effective<br/>Managed Installer rules"]
+    C -->|Yes| H{"Effective state matches<br/>every configured slot?"}
+    H -->|Yes| E
+    H -->|No| I["Remove stale local MI rules"]
+    I --> J["Build and merge desired rules<br/>start tracking and wait for compiled policy"]
+    J --> K["Verify effective policy,<br/>services and compiled binary"]
+```
+
+An empty desired configuration is intentional cleanup in **Policy mode**. In **Embedded mode**, an empty JSON configuration is rejected unless `$allowEmptyEmbeddedConfiguration` is explicitly set to `$true` in both scripts. A rule is not removed merely because the Intune profile has been deleted: the remediation must run to reconcile the local policy.
+
 ## Detection flow
 
 1. Load and validate the selected configuration source.
@@ -38,7 +57,7 @@ There is no automatic fallback between modes. The same mode and, for Embedded mo
 
 Intune normally invokes remediation only after detection reports noncompliance. When remediation is started manually, it first validates the complete desired state. If that state is already compliant, it reports that no changes are required and exits without rewriting or recompiling the policy.
 
-The scripts contain no product catalog and make no network request. Values originate from either ADMX-backed registry configuration or the embedded JSON block, depending on the explicit configuration mode.
+The scripts contain no product catalog and make no network request. They validate **rule fields**, not the cryptographic signature or runtime safety of the installer executable; verify those independently before introducing a trusted publisher rule. Values originate from either ADMX-backed registry configuration or the embedded JSON block, depending on the explicit configuration mode.
 
 ## Output and logging
 
