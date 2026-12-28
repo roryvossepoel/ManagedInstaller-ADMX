@@ -6,17 +6,26 @@ The project follows [Semantic Versioning](https://semver.org/). Git tags use the
 
 ## [Unreleased]
 
+### Added
+
+- Redesign the GitHub README with release/CI badges, a concise feature and mode overview, and a Mermaid end-to-end trust-flow visualization.
+- Add Mermaid control-plane, origin-based authorization, and reconciliation diagrams in the technical documentation.
+- Add deployment preflight checks and a troubleshooting decision matrix for common origin-claim and policy-conflict scenarios.
+
 ### Changed
 
 - Format the ADMX policy definitions for maintainability without changing the existing 20-slot registry contract.
 - Improve ADML labels and help text to clarify policy scope, prerequisites, rule removal, and Managed Installer trust risks.
 - Extend CI validation to enforce policy names, registry keys, field types, required values, and ADMX/ADML resource references.
 - Document the supported Intune ADMX replacement process and the implications for existing configuration profiles.
+- Clarify native Intune Management Extension Managed Installer policy coexistence risks, system-volume limits, nonretroactive tagging, and the difference between field validation and cryptographic signature verification.
+- Expand the security review checklist and label example library entries as historical, manually verified samples.
 
 ### Fixed
 
 - Correct the source `VERSION` marker to the already released toolkit version 1.1.1.
 - Correct the description of Not configured rule removal in the custom-rules documentation.
+- Correct the documented remediation order (starting tracking before merging the desired policy) to match the script.
 
 ## [1.1.1] - 2026-08-25
 
