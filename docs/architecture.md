@@ -102,7 +102,7 @@ flowchart LR
     AC -->|No| OTHER
     AC -->|Yes| DENY{"Explicit deny<br/>or other block?"}
     DENY -->|No| MAY["Origin may authorize execution"]
-    DENY -->|Yes| OTHER
+    DENY -->|Yes| BLOCK["Blocked by explicit deny"]
 ```
 
 This diagram describes the **origin-based authorization path**, not every App Control decision. An executable can also be allowed or blocked by other applicable policy rules.
