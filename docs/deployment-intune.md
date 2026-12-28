@@ -91,14 +91,15 @@ Change the assigned slot values and let remediation reconcile the same stable sl
 
 Intune cannot import a second copy of this template with the same namespace while the original is registered. An ADML-only text improvement does not require existing tenants to reimport anything to continue operating, and the polished source retains the same namespace, slot names, and registry mappings.
 
-To adopt an updated ADMX/ADML pair in a tenant that already uses it:
+For a deliberate template replacement, distinguish continuity from decommissioning. In Policy mode, a temporary absence of all configured slots can be interpreted as a request to clean up the local Managed Installer and toolkit infrastructure rules.
 
-1. Inventory and export the configured 20-slot values and the profile assignments. Confirm which devices rely on them.
+1. Inventory and export the configured 20-slot values and profile assignments. Back up the existing AppLocker policy and confirm which devices rely on it.
 2. Use a test tenant or pilot to verify the updated template before altering production.
-3. During a coordinated change, delete profiles that reference the existing imported template and then delete that template. Be aware this can withdraw registry configuration; keep the remediation in place and plan for its reconciliation behavior.
-4. Import the new ADMX/ADML pair and recreate the device profile and assignments using the backed-up values.
-5. Verify the policy registry values and the effective AppLocker Managed Installer rules, then confirm normal detection results.
+3. For continuity, pause or exclude only this toolkit's Policy-mode remediation on the affected pilot devices before withdrawing dependent profiles. Verify that the assignment change has taken effect and that no remediation run is in progress. Do not disable the broader App Control policy.
+4. During the coordinated change, delete profiles that reference the existing imported template and then delete that template. Registry configuration may be withdrawn during this gap.
+5. Import the new ADMX/ADML pair and recreate the device profile and assignments using the backed-up values.
+6. Verify that the expected slot values are present on the pilot endpoint and compare the local and effective AppLocker policy with the backup. Only then resume the toolkit remediation, check normal detection and verify the resulting local/effective Managed Installer rules before expanding the change.
 
-Do **not** remove both the template profile and the remediation simultaneously: rules already written to the local AppLocker policy may otherwise remain. Using a different versioned namespace is possible for a future breaking schema, but side-by-side profiles writing the same registry locations can conflict.
+For deliberate decommissioning, use a separate, planned cleanup and verify the effective rule state before withdrawing the remediation. Merely removing both assignments does not ensure that previously written local rules are removed. A different versioned namespace is possible for a future breaking schema, but side-by-side profiles writing the same registry locations can conflict.
 
 Microsoft reference: [Replace existing ADMX files](https://learn.microsoft.com/intune/intune-service/configuration/administrative-templates-import-custom#replace-existing-admx-files).
