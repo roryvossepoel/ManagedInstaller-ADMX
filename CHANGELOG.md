@@ -8,6 +8,9 @@ The project follows [Semantic Versioning](https://semver.org/). Git tags use the
 
 ### Added
 
+- Introduce a distinct, portfolio-consistent Managed Installer visual identity with a project SVG header and mark, a documentation banner, and branded architecture and rule-lifecycle diagrams.
+- Add a documentation landing page and visual style guide aligned with the presentation conventions of OSDStage, Passkey Desk and WindowsDeviceLink.
+- Validate standalone SVG illustrations and accessible metadata in GitHub Actions.
 - Redesign the GitHub README with release/CI badges, a concise feature and mode overview, and a Mermaid end-to-end trust-flow visualization.
 - Add Mermaid control-plane, origin-based authorization, and reconciliation diagrams in the technical documentation.
 - Add deployment preflight checks and a troubleshooting decision matrix for common origin-claim and policy-conflict scenarios.
