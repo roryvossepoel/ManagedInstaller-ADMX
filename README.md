@@ -30,7 +30,7 @@ Managed Installers
 └── Managed Installer 20
 ```
 
-Each slot contains Display name, Publisher name, Product name, Binary name, and Minimum version. Slots use stable generated rule IDs, so changing a field updates the existing slot instead of accumulating rules.
+Each slot contains Display name, Publisher name, Product name, Binary name, and Minimum version. Slots use stable generated rule IDs, so changing a field updates the existing slot instead of accumulating rules. The ADMX only writes configuration values; detection and remediation implement the rules in AppLocker. An App Control for Business policy with Managed Installer enabled (option 13) is a separate prerequisite.
 
 ## Quick start
 
@@ -58,6 +58,17 @@ See [Embedded configuration](docs/embedded-configuration.md) for the complete pr
 Each rule is three-state. **Enabled** creates or updates that rule. **Disabled** and **Not configured** both cause a previously managed rule in that slot to be removed during remediation. Use Disabled when you want the configuration profile to express an explicit off-state; use Not configured when the slot no longer needs to be represented in the profile.
 
 The ADMX configuration is authoritative for the complete Managed Installer collection. Detection reports every additional Managed Installer rule as noncompliant, and remediation removes all existing local Managed Installer rules before applying the enabled slots. Unrelated rules in the EXE, DLL, MSI, Script, and packaged-app collections are preserved.
+
+## Updating an already imported ADMX
+
+Microsoft Intune does **not** replace an imported ADMX in place when its namespace and settings already exist. Importing an updated copy with the same namespace can fail with a duplicate namespace error. This also applies when the update only improves the ADML help text.
+
+- Existing deployments do **not** need to reimport this cosmetic ADMX/ADML polish to continue working. The namespace, 20 policy identities, field IDs, and registry layout remain unchanged.
+- For a new environment, import the current ADMX/ADML pair.
+- To migrate an existing import, plan a controlled replacement: inventory and back up the existing profile settings and assignments, delete dependent profiles and the old imported template, import the new pair, recreate the profile, then pilot validation. Do not remove the remediation assignment before verifying the resulting rule state.
+- A separately versioned namespace is another option for a future breaking template, but requires an explicit migration plan; do not run two profiles that both manage the same slots.
+
+See [Intune deployment](docs/deployment-intune.md) and [Microsoft's imported ADMX replacement guidance](https://learn.microsoft.com/intune/intune-service/configuration/administrative-templates-import-custom#replace-existing-admx-files).
 
 ## Safety boundaries
 
