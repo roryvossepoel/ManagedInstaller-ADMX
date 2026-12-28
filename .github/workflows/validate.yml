@@ -17,6 +17,10 @@ jobs:
         shell: pwsh
         run: ./scripts/Test-ManagedInstallersAdmx.ps1
 
+      - name: Validate branded SVG assets
+        shell: pwsh
+        run: ./scripts/Test-BrandAssets.ps1
+
       - name: Validate Markdown links and Mermaid blocks
         shell: pwsh
         run: ./scripts/Test-Documentation.ps1
