@@ -20,7 +20,7 @@ $localLinks = 0
 $mermaidBlocks = 0
 
 foreach ($file in $markdownFiles) {
-    $relativeFile = $file.FullName.Substring($root.Length).TrimStart('\', '/')
+    $relativeFile = $file.FullName.Substring($root.Length).TrimStart([char[]]@('\', '/'))
     $content = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8
 
     $fences = @([regex]::Matches($content, '(?m)^[ \t]*```'))
@@ -38,7 +38,7 @@ foreach ($file in $markdownFiles) {
     }
 
     foreach ($match in [regex]::Matches($content, '!?\[[^\]\r\n]+\]\((?<target>[^)\s]+)')) {
-        $destination = $match.Groups['target'].Value.Trim('<', '>')
+        $destination = $match.Groups['target'].Value.Trim([char[]]@('<', '>'))
         if ($destination -match '^(?:[a-z][a-z0-9+.-]*:|//|#)' ) { continue }
 
         $path = ($destination -split '[?#]', 2)[0]
