@@ -51,6 +51,8 @@ Get-AuthenticodeSignature -FilePath $Path |
 
 Only use a valid publisher signature. A publisher rule isn't appropriate for an unsigned or inconsistently signed installer.
 
+The toolkit's detection and remediation scripts **do not perform this Authenticode check** when reading ADMX or JSON settings. They validate the configured rule fields; validating the real file and signing chain is an administrator responsibility. Repeat this check if the vendor changes installer channels, architecture, product metadata, or signing certificates.
+
 ## Determine a minimum version
 
 ```powershell

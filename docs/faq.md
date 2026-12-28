@@ -24,13 +24,33 @@ There is intentionally no automatic fallback from Policy to Embedded mode. An ex
 
 Classic ADMX presentation elements cannot dynamically add repeated structured records. Twenty fixed, clearly labeled slots provide native fields and predictable registry locations without asking administrators to paste JSON into Group Policy or Intune.
 
-Twenty is a practical default, not a platform limit. If an environment needs more, add matching `Rule21` (and later) policy definitions to the ADMX, add their display strings to every ADML language file, and increase `$ruleSlotCount` in both PowerShell scripts. Keep the two-digit registry layout (`Rules\21`) and never renumber existing slots, because the slot number determines rule identity. Validate the XML and both scripts after the change.
+Twenty is a practical default, not a platform limit. If an environment needs more, add matching `Rule21` (and later) policy definitions to the ADMX, add their display strings to every ADML language file, and increase `$ruleSlotCount` in both PowerShell scripts. Keep the two-digit registry layout (`Rules\21`) and never renumber existing slots, because the slot number determines rule identity. Update the policy-contract validator in `scripts/Test-ManagedInstallersAdmx.ps1` when intentionally extending beyond the supported 20-slot contract, and validate the XML and both scripts after the change.
 
 For a broadly shared repository, keeping twenty slots avoids an unwieldy Administrative Templates interface. Environments regularly needing many more Managed Installers should first review whether every process truly needs this trust boundary; a separate generated configuration or policy-management solution may then be more maintainable than hundreds of ADMX fields.
+
+## Can I combine this toolkit with Intune's built-in Managed Installer policy?
+
+**Do not assume that is safe.** Intune has a built-in mechanism to configure the Intune Management Extension as a Managed Installer. This toolkit independently manages the local AppLocker Managed Installer collection as an exclusive desired state. Additional rules delivered by another source can cause persistent detection/remediation conflicts, and locally managed rules may be removed during reconciliation. Inventory every source before deployment; select a clear owner and test transitions before production rollout.
+
+See [architecture and policy ownership](architecture.md#reconciliation-and-ownership) and [Microsoft's Intune Managed Installer documentation](https://learn.microsoft.com/intune/intune-service/protect/endpoint-security-app-control-policy).
+
+## Why are files installed to another drive not trusted by Managed Installer origin?
+
+Microsoft documents that origin claims are only trusted on the **Windows OS volume**. This prevents offline manipulation of claims on removable/non-system volumes. Files installed to another drive require a different applicable App Control authorization rule even when the installer itself is designated as a Managed Installer. See the [Microsoft platform reference](https://learn.microsoft.com/windows/security/application-security/application-control/app-control-for-business/design/configure-authorized-apps-deployed-with-a-managed-installer).
+
+## Does the toolkit verify a publisher's code-signing certificate?
+
+**No.** The configuration parser validates the fields used for a publisher-based AppLocker rule; it does not inspect the installed binary, establish chain trust, or confirm that a signed binary is safe to execute. Independently validate the file and its deployment channel with [publisher metadata and Authenticode checks](retrieving-publisher-information.md) before approving a rule.
 
 ## What happens when I change a slot?
 
 Each slot has a stable rule ID derived from its slot number. Remediation rebuilds the Managed Installer collection from the enabled slots, so field changes do not create duplicates.
+
+## Can I update an imported ADMX without recreating Intune profiles?
+
+Not currently. Intune rejects a second import with an existing namespace and settings. The documented replacement process involves deleting dependent configuration profiles and the imported ADMX before importing the updated pair. The source polish does not change policy identities or registry mappings, so existing environments can continue using their current import without losing functionality. A change to a vendor's signing metadata only requires updating the relevant rule slot, not the ADMX.
+
+See the [Intune deployment and migration guidance](deployment-intune.md#replacing-an-existing-imported-template) and [Microsoft's instructions](https://learn.microsoft.com/intune/intune-service/configuration/administrative-templates-import-custom#replace-existing-admx-files).
 
 ## How do I remove a Managed Installer rule?
 
@@ -106,7 +126,7 @@ Interpret the relevant positions as follows:
 - Byte 9—the first byte of the third ULONG—identifies how the file was created. `00` means it was written directly by a Managed Installer process and can be trusted when the App Control policy enables Managed Installer.
 - A byte 9 value of `02` means **child of child**: the file was created later by software that had itself been installed by a Managed Installer. That file isn't allowed solely on the basis of Managed Installer origin and needs another applicable allow rule. Microsoft notes that rarer values can also represent MI-trusted files.
 
-If `$KERNEL.SMARTLOCKER.ORIGINCLAIM` is absent, verify that the file was actually created during a new installation or update performed by the configured Managed Installer, that the file is on NTFS, and that the required AppLocker services and compiled policies are present. Copying a file or inspecting a file installed before MI tracking was enabled isn't a valid test.
+If `$KERNEL.SMARTLOCKER.ORIGINCLAIM` is absent, verify that the file was actually created during a new installation or update performed by the configured Managed Installer, that the file is on the Windows OS volume (normally NTFS), and that the required AppLocker services and compiled policies are present. Copying a file or inspecting a file installed before MI tracking was enabled isn't a valid test.
 
 The EA proves that Windows recorded origin information. To validate enforcement as well, test with an active App Control for Business policy that enables Managed Installer and review the Code Integrity operational events. The file must not be blocked by an explicit deny rule, because deny rules take precedence.
 
@@ -114,7 +134,7 @@ See Microsoft's [Managed installer and ISG technical reference and troubleshooti
 
 ## Why can self-updates be difficult?
 
-An updater may replace itself with a binary whose product name, executable name, certificate, or version no longer matches the rule. Test the full update chain and choose a minimum version that permits the versions you intend to run.
+An updater may replace itself with a binary whose product name, executable name, certificate, or version no longer matches the rule. **More importantly, a later self-update performed outside the original tracked Managed Installer process does not automatically inherit Managed Installer trust.** Test the full update chain and prefer delivery through the approved Managed Installer or explicit App Control allow rules. Choose a minimum version that permits only the versions you intend to run.
 
 ## Does this trust drivers installed by a Managed Installer?
 

@@ -22,4 +22,10 @@ This repository develops that foundation into an ADMX-driven configuration model
 
 ## Microsoft documentation
 
-The authoritative platform reference is Microsoft Learn: [Automatically allow apps deployed by a managed installer with App Control for Business](https://learn.microsoft.com/windows/security/application-security/application-control/app-control-for-business/design/configure-authorized-apps-deployed-with-a-managed-installer).
+Microsoft Learn resources:
+
+- [Automatically allow apps deployed by a Managed Installer with App Control for Business](https://learn.microsoft.com/windows/security/application-security/application-control/app-control-for-business/design/configure-authorized-apps-deployed-with-a-managed-installer) — platform semantics, origin claims, security considerations and limitations.
+- [Managed Installer and ISG technical reference](https://learn.microsoft.com/windows/security/application-security/application-control/app-control-for-business/operations/configure-appcontrol-managed-installer) — troubleshooting origin extended attributes and event logging.
+- [Configure an Intune Management Extension Managed Installer policy](https://learn.microsoft.com/intune/intune-service/protect/endpoint-security-app-control-policy) — built-in Intune policy ownership and behavior.
+- [Import and replace custom ADMX templates in Intune](https://learn.microsoft.com/intune/intune-service/configuration/administrative-templates-import-custom) — limitations and replacement procedure.
+- [Understand App Control policy options](https://learn.microsoft.com/windows/security/application-security/application-control/app-control-for-business/design/select-types-of-rules-to-create) — including rule option 13.

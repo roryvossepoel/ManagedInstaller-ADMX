@@ -1,45 +1,89 @@
-# Architecture
+# Architecture and trust boundaries
 
-The toolkit separates configuration intent from enforcement and has a strict scope boundary: it manages the AppLocker Managed Installer configuration used by App Control for Business. The App Control for Business policies themselves remain outside the toolkit.
+The Managed Installer Toolkit controls the **AppLocker Managed Installer configuration** used by App Control for Business. It does **not** create, edit, or deploy an App Control for Business policy. Those two layers must be deliberately configured and tested together.
 
-```mermaid
-flowchart TD
-    L[GitHub example library] -. manual copy .-> A[Policy mode: ADMX rule slots]
-    L -. manual copy .-> J[Embedded mode: JSON in both scripts]
-    A --> B[Policy registry]
-    B --> C[Configuration loader]
-    J --> C
-    C --> G[Shared validation and fingerprint]
-    G --> H[Detection and remediation]
-    H --> D[Local AppLocker policy]
-    D --> E[Managed Installer origin]
-    E --> F[App Control for Business trust]
+## Configuration and enforcement
+
+![Architecture — configure publisher-rule intent with ADMX or embedded JSON, reconcile it into AppLocker, and evaluate Windows origin claims through a separate App Control policy](images/managed-installer-architecture.svg)
+
+[Documentation overview](README.md) · [Deployment checklist](deployment-intune.md)
+
+
+The library is a **manual reference**, not a runtime feed. Endpoints do not contact GitHub to load publisher data. Source mode selection is explicit: `Policy` and `Embedded` never silently fall back to each other.
+
+## What each component owns
+
+| Component | Owned by | Responsibility | Not its responsibility |
+| --- | --- | --- | --- |
+| ADMX + ADML | Intune/GPO configuration administrator | Store rule intent in the machine policy registry | Validate the actual executable or install AppLocker rules |
+| Embedded JSON | Script maintainer | Provide alternative local rule intent | Automatically synchronize the two scripts |
+| Detection | Intune Remediation | Compare selected intent with local/effective AppLocker state | Apply changes |
+| Remediation | Intune Remediation | Reconcile local AppLocker Managed Installer rules and required infrastructure | Edit or deploy App Control policy |
+| AppLocker/Windows | Operating system | Track designated installer processes and record origin claims on eligible newly written files | Grant unconditional execution rights |
+| App Control for Business | Separately managed policy | Evaluate origin claims **when option 13 is enabled**, alongside the policy's other allow/deny decisions | Retroactively mark old files |
+
+## Configuration contracts
+
+**Policy mode** reads 20 machine-scoped rule slots from:
+
+```text
+HKLM\Software\Policies\ManagedInstallers\Rules\01
+  Enabled          REG_DWORD (1 / 0)
+  Name             REG_SZ
+  Publisher        REG_SZ
+  Product          REG_SZ
+  Binary           REG_SZ
+  MinimumVersion   REG_SZ
+...
+HKLM\Software\Policies\ManagedInstallers\Rules\20
 ```
 
-The dotted connection is intentionally manual. Endpoints never download library data.
+Each enabled slot uses a deterministic rule GUID derived from its two-digit slot number. The same slot can be updated without creating a second rule. Disabled or Not configured slots are excluded from desired state; cleanup occurs when the assigned remediation runs.
 
-## ADMX layer
+**Embedded mode** reads the JSON array configured in **both** scripts. Their configuration mode, version, values, and relevant validation logic must agree. The reported normalized fingerprint can help operators compare inputs.
 
-The ADMX writes twenty machine-scoped rule slots below `HKLM\Software\Policies\ManagedInstallers\Rules`. There is no separate global switch. Each slot holds Enabled, Name, Publisher, Product, Binary, and MinimumVersion.
+The ADMX does **not** impose executable signature checks. The scripts reject malformed publisher metadata, wildcards, path-style binaries, invalid versions, and selected generic executables; administrators must independently verify the intended signer's identity and installer behavior.
 
-## Embedded layer
+## Reconciliation and ownership
 
-Embedded mode reads an administrator-maintained JSON array from each script and doesn't use the ADMX-backed registry. Both scripts must contain the same mode, JSON, and configuration version. A normalized SHA-256 fingerprint is reported so operators can compare the two configurations in Intune output.
+The desired state **owns the entire local Managed Installer collection**. During reconciliation, the toolkit removes *all* existing local Managed Installer rules before applying the enabled rule slots. This includes rules created by other tooling, not only rules originally deployed by this project.
 
-## Detection
+Unrelated rules in other AppLocker collections are intended to remain in place. The toolkit also manages two fixed-ID EXE/DLL infrastructure rules needed for its Managed Installer tracking configuration.
 
-Detection loads the explicitly selected configuration source, validates its rules, derives a stable GUID from each slot number, compares the full publisher condition with effective AppLocker policy, identifies every additional or stale Managed Installer rule, checks required services, and verifies the compiled Managed Installer policy binary.
+`Set-AppLockerPolicy -Merge` alone cannot delete rules that are omitted from the new fragment. That is why the remediation deliberately cleans local Managed Installer rules before merging the desired collection. Rules supplied by GPO, MDM, or other sources can still appear in the **effective** policy and cause persistent noncompliance.
 
-Exit code `0` means the configured intent is compliant. When the selected source intentionally contains no rules, detection also verifies that no reconciled rules remain. Exit code `1` requests remediation or reports invalid configuration.
+> [!WARNING]
+> **Do not assume coexistence with Intune's built-in Managed Installer policy.** Intune can independently configure the Intune Management Extension as a Managed Installer. That functionality and this toolkit may attempt to own the same effective collection. Verify all existing sources before assignment; do not combine them without an explicit conflict and migration assessment.
 
-## Remediation
+For transition details, see [Intune deployment](deployment-intune.md#replacing-an-existing-imported-template) and [detection/remediation semantics](detection-and-remediation.md).
 
-Remediation first checks whether the complete desired state is already compliant and exits without writing when no changes are required. Otherwise it removes the complete local Managed Installer collection plus toolkit infrastructure rules, preserves unrelated rules in other AppLocker collections, builds the desired publisher rules from the selected source, starts Managed Installer tracking, captures the existing compiled-policy timestamp, merges the enabled Managed Installer collection, waits for the compiled policy to be created or updated, and verifies the effective mode and rule IDs. It skips the local-policy write when there are no Managed Installer or toolkit infrastructure rules to remove.
+## Runtime trust is conditional
 
-## Ownership and migration
+```mermaid
+flowchart LR
+    INSTALLER["Approved installer process<br/>matches an AppLocker MI rule"] --> WRITE["Creates a new file"]
+    WRITE --> OS{"Windows OS volume?"}
+    OS -->|Yes| CLAIM["Eligible Managed Installer<br/>origin claim"]
+    OS -->|No| OTHER["Requires another applicable<br/>App Control allow rule"]
+    CLAIM --> AC{"App Control policy<br/>has option 13?"}
+    AC -->|No| OTHER
+    AC -->|Yes| DENY{"Explicit deny<br/>or other block?"}
+    DENY -->|No| MAY["Origin may authorize execution"]
+    DENY -->|Yes| BLOCK["Blocked by explicit deny"]
+```
 
-The selected configuration source is authoritative for the entire Managed Installer collection. All pre-existing Managed Installer rules—including rules created by earlier scripts or another local configuration—are removed during reconciliation. Rules in other AppLocker collections remain outside this exclusive scope, except for the two fixed-ID EXE/DLL infrastructure rules required by the toolkit.
+This diagram describes the **origin-based authorization path**, not every App Control decision. An executable can also be allowed or blocked by other applicable policy rules.
 
-## Important limitation
+Managed Installer is a heuristic trust mechanism, not a blanket signing exemption:
 
-`Set-AppLockerPolicy -Merge` does not remove omitted rules. Remediation therefore removes the local Managed Installer collection before merging the desired fragment. If Group Policy, MDM, or another source contributes additional effective Managed Installer rules, detection remains noncompliant and remediation reports the conflict. Test coexistence with every other AppLocker policy source in your environment.
+- Only **newly created files** can receive the tracked origin; earlier installations are not retroactively tagged.
+- Windows honors these origin claims only on the **Windows OS volume**.
+- A broken process chain or a **self-update performed outside the trusted installer process** can break origin-based authorization.
+- User-controllable commands, downloads, plugin paths, installer arguments, and automatically launched applications can unintentionally extend trust.
+- Managed Installer origin does **not** authorize kernel-mode drivers or override explicit deny rules.
+
+### References
+
+- [Microsoft: Automatically allow apps deployed by a Managed Installer](https://learn.microsoft.com/windows/security/application-security/application-control/app-control-for-business/design/configure-authorized-apps-deployed-with-a-managed-installer)
+- [Microsoft: Managed Installer and ISG technical reference](https://learn.microsoft.com/windows/security/application-security/application-control/app-control-for-business/operations/configure-appcontrol-managed-installer)
+- [Microsoft: Configure the Intune Management Extension as a Managed Installer](https://learn.microsoft.com/intune/intune-service/protect/endpoint-security-app-control-policy)

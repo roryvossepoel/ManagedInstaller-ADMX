@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">Managed Installer Toolkit mark</title>
+  <desc id="desc">Two overlapping rounded tiles frame a protected installation checkmark.</desc>
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#163349"/><stop offset="1" stop-color="#0A2435"/>
+    </linearGradient>
+    <linearGradient id="rear" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#46B9C9"/><stop offset="1" stop-color="#247C9C"/>
+    </linearGradient>
+    <linearGradient id="front" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#183D57"/><stop offset="1" stop-color="#0A2B40"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="252" height="252" rx="48" fill="url(#base)" stroke="#416780" stroke-width="3"/>
+  <path d="M68 46h83c17 0 31 14 31 31v83c0 17-14 31-31 31H68c-17 0-31-14-31-31V77c0-17 14-31 31-31z" fill="url(#rear)"/>
+  <rect x="71" y="71" width="150" height="150" rx="36" fill="url(#front)" stroke="#5CCED7" stroke-width="3"/>
+  <path d="M147 101l42 16v33c0 32-16 52-42 67-26-15-42-35-42-67v-33z" fill="none" stroke="#E9F6F8" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M124 154l16 16 31-35" fill="none" stroke="#B9E879" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="55" cy="203" r="7" fill="#B9E879"/>
+</svg>

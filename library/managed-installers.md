@@ -2,7 +2,10 @@
 
 This is a copy-and-paste library for the twenty Managed Installer ADMX slots. It is documentation only: the ADMX and PowerShell scripts do not download or consume this file.
 
-> Verify every value against a currently deployed, correctly signed binary before production use. Vendor channels, architectures, product names, certificates, and versions can differ. A minimum version of `0.0.0.0` trusts every signed version matching the other fields and should be a conscious choice.
+> Verify every value against a currently deployed, correctly signed binary before production use. Vendor channels, architectures, product names, certificates, and versions can differ. A minimum version of `0.0.0.0` trusts every signed version matching the other fields and should be a conscious choice. These are **historical examples**, not an automatically validated catalog or recommended allowlist.
+
+> [!WARNING]
+> **Intune Management Extension:** Intune includes a native policy to designate IME as a Managed Installer. Do not copy the IME example into this toolkit assuming both solutions can own the same Managed Installer collection. The toolkit reconciles the entire local MI collection. Review the [policy ownership model](../docs/architecture.md#reconciliation-and-ownership) and [Microsoft's native Intune policy documentation](https://learn.microsoft.com/intune/intune-service/protect/endpoint-security-app-control-policy) before deployment.
 
 ## Microsoft Intune Management Extension
 
