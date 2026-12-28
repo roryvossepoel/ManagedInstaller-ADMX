@@ -4,43 +4,10 @@ The Managed Installer Toolkit controls the **AppLocker Managed Installer configu
 
 ## Configuration and enforcement
 
-```mermaid
-flowchart TB
-    LIB["Example library<br/>manually verified metadata"] -. "manual copy only" .-> P
-    LIB -. "manual copy only" .-> J
+![Architecture — configure publisher-rule intent with ADMX or embedded JSON, reconcile it into AppLocker, and evaluate Windows origin claims through a separate App Control policy](images/managed-installer-architecture.svg)
 
-    subgraph ADMIN["Configuration selected by the administrator"]
-      P["Policy mode<br/>Intune ADMX: slots 01–20"]
-      R["HKLM Software Policies<br/>ManagedInstallers Rules"]
-      J["Embedded mode<br/>JSON in detection and remediation"]
-      P --> R
-    end
+[Documentation overview](README.md) · [Deployment checklist](deployment-intune.md)
 
-    subgraph CLIENT["Windows endpoint — SYSTEM context"]
-      V["Read one mode + validate desired rules"]
-      D["Detect effective AppLocker state"]
-      Q{"Compliant?"}
-      M["Remediate: remove stale local MI rules<br/>and apply enabled slots"]
-      AL["AppLocker ManagedInstaller collection"]
-      V --> D --> Q
-      Q -->|Yes| OK["Exit 0 · no changes"]
-      Q -->|No| M --> AL
-    end
-
-    R --> V
-    J --> V
-
-    subgraph PLATFORM["Windows and App Control — separate platform behavior"]
-      TRACK["Track processes matching MI rules"]
-      CLAIM["Origin claims on eligible new files<br/>on the OS volume"]
-      AC["Separately deployed App Control policy<br/>option 13"]
-      CI["Code Integrity evaluation<br/>origin + other policy rules"]
-      TRACK --> CLAIM --> CI
-      AC --> CI
-    end
-
-    AL --> TRACK
-```
 
 The library is a **manual reference**, not a runtime feed. Endpoints do not contact GitHub to load publisher data. Source mode selection is explicit: `Policy` and `Embedded` never silently fall back to each other.
 
