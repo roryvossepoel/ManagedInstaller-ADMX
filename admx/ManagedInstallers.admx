@@ -1,33 +1,423 @@
 <?xml version="1.0" encoding="utf-8"?>
 <policyDefinitions revision="1.0" schemaVersion="1.0">
+  <!--
+    Stable configuration contract:
+    - Do not change the namespace, policy names, rule-slot keys, element IDs,
+      or registry value names without a deliberate migration.
+    - The toolkit scripts (not the ADMX) validate and apply Managed Installer rules.
+    - Each of the 20 machine-scoped policies represents exactly one rule slot.
+  -->
   <policyNamespaces>
     <target prefix="managedInstallers" namespace="Policies.ManagedInstallers" />
   </policyNamespaces>
   <resources minRequiredRevision="1.0" />
-  <supportedOn><definitions><definition name="SUPPORTED_Windows10" displayName="$(string.SUPPORTED_Windows10)" /></definitions></supportedOn>
+  <supportedOn>
+    <definitions>
+      <definition name="SUPPORTED_Windows10" displayName="$(string.SUPPORTED_Windows10)" />
+    </definitions>
+  </supportedOn>
   <categories>
     <category name="ManagedInstallers" displayName="$(string.Category_ManagedInstallers)" />
   </categories>
   <policies>
-    <policy name="Rule01" class="Machine" displayName="$(string.Rule01)" explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)" key="Software\Policies\ManagedInstallers\Rules\01" valueName="Enabled"><parentCategory ref="ManagedInstallers" /><supportedOn ref="SUPPORTED_Windows10" /><enabledValue><decimal value="1" /></enabledValue><disabledValue><decimal value="0" /></disabledValue><elements><text id="Name" valueName="Name" maxLength="128" required="true" /><text id="Publisher" valueName="Publisher" maxLength="512" required="true" /><text id="Product" valueName="Product" maxLength="255" required="true" /><text id="Binary" valueName="Binary" maxLength="255" required="true" /><text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" /></elements></policy>
-    <policy name="Rule02" class="Machine" displayName="$(string.Rule02)" explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)" key="Software\Policies\ManagedInstallers\Rules\02" valueName="Enabled"><parentCategory ref="ManagedInstallers" /><supportedOn ref="SUPPORTED_Windows10" /><enabledValue><decimal value="1" /></enabledValue><disabledValue><decimal value="0" /></disabledValue><elements><text id="Name" valueName="Name" maxLength="128" required="true" /><text id="Publisher" valueName="Publisher" maxLength="512" required="true" /><text id="Product" valueName="Product" maxLength="255" required="true" /><text id="Binary" valueName="Binary" maxLength="255" required="true" /><text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" /></elements></policy>
-    <policy name="Rule03" class="Machine" displayName="$(string.Rule03)" explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)" key="Software\Policies\ManagedInstallers\Rules\03" valueName="Enabled"><parentCategory ref="ManagedInstallers" /><supportedOn ref="SUPPORTED_Windows10" /><enabledValue><decimal value="1" /></enabledValue><disabledValue><decimal value="0" /></disabledValue><elements><text id="Name" valueName="Name" maxLength="128" required="true" /><text id="Publisher" valueName="Publisher" maxLength="512" required="true" /><text id="Product" valueName="Product" maxLength="255" required="true" /><text id="Binary" valueName="Binary" maxLength="255" required="true" /><text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" /></elements></policy>
-    <policy name="Rule04" class="Machine" displayName="$(string.Rule04)" explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)" key="Software\Policies\ManagedInstallers\Rules\04" valueName="Enabled"><parentCategory ref="ManagedInstallers" /><supportedOn ref="SUPPORTED_Windows10" /><enabledValue><decimal value="1" /></enabledValue><disabledValue><decimal value="0" /></disabledValue><elements><text id="Name" valueName="Name" maxLength="128" required="true" /><text id="Publisher" valueName="Publisher" maxLength="512" required="true" /><text id="Product" valueName="Product" maxLength="255" required="true" /><text id="Binary" valueName="Binary" maxLength="255" required="true" /><text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" /></elements></policy>
-    <policy name="Rule05" class="Machine" displayName="$(string.Rule05)" explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)" key="Software\Policies\ManagedInstallers\Rules\05" valueName="Enabled"><parentCategory ref="ManagedInstallers" /><supportedOn ref="SUPPORTED_Windows10" /><enabledValue><decimal value="1" /></enabledValue><disabledValue><decimal value="0" /></disabledValue><elements><text id="Name" valueName="Name" maxLength="128" required="true" /><text id="Publisher" valueName="Publisher" maxLength="512" required="true" /><text id="Product" valueName="Product" maxLength="255" required="true" /><text id="Binary" valueName="Binary" maxLength="255" required="true" /><text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" /></elements></policy>
-    <policy name="Rule06" class="Machine" displayName="$(string.Rule06)" explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)" key="Software\Policies\ManagedInstallers\Rules\06" valueName="Enabled"><parentCategory ref="ManagedInstallers" /><supportedOn ref="SUPPORTED_Windows10" /><enabledValue><decimal value="1" /></enabledValue><disabledValue><decimal value="0" /></disabledValue><elements><text id="Name" valueName="Name" maxLength="128" required="true" /><text id="Publisher" valueName="Publisher" maxLength="512" required="true" /><text id="Product" valueName="Product" maxLength="255" required="true" /><text id="Binary" valueName="Binary" maxLength="255" required="true" /><text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" /></elements></policy>
-    <policy name="Rule07" class="Machine" displayName="$(string.Rule07)" explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)" key="Software\Policies\ManagedInstallers\Rules\07" valueName="Enabled"><parentCategory ref="ManagedInstallers" /><supportedOn ref="SUPPORTED_Windows10" /><enabledValue><decimal value="1" /></enabledValue><disabledValue><decimal value="0" /></disabledValue><elements><text id="Name" valueName="Name" maxLength="128" required="true" /><text id="Publisher" valueName="Publisher" maxLength="512" required="true" /><text id="Product" valueName="Product" maxLength="255" required="true" /><text id="Binary" valueName="Binary" maxLength="255" required="true" /><text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" /></elements></policy>
-    <policy name="Rule08" class="Machine" displayName="$(string.Rule08)" explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)" key="Software\Policies\ManagedInstallers\Rules\08" valueName="Enabled"><parentCategory ref="ManagedInstallers" /><supportedOn ref="SUPPORTED_Windows10" /><enabledValue><decimal value="1" /></enabledValue><disabledValue><decimal value="0" /></disabledValue><elements><text id="Name" valueName="Name" maxLength="128" required="true" /><text id="Publisher" valueName="Publisher" maxLength="512" required="true" /><text id="Product" valueName="Product" maxLength="255" required="true" /><text id="Binary" valueName="Binary" maxLength="255" required="true" /><text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" /></elements></policy>
-    <policy name="Rule09" class="Machine" displayName="$(string.Rule09)" explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)" key="Software\Policies\ManagedInstallers\Rules\09" valueName="Enabled"><parentCategory ref="ManagedInstallers" /><supportedOn ref="SUPPORTED_Windows10" /><enabledValue><decimal value="1" /></enabledValue><disabledValue><decimal value="0" /></disabledValue><elements><text id="Name" valueName="Name" maxLength="128" required="true" /><text id="Publisher" valueName="Publisher" maxLength="512" required="true" /><text id="Product" valueName="Product" maxLength="255" required="true" /><text id="Binary" valueName="Binary" maxLength="255" required="true" /><text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" /></elements></policy>
-    <policy name="Rule10" class="Machine" displayName="$(string.Rule10)" explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)" key="Software\Policies\ManagedInstallers\Rules\10" valueName="Enabled"><parentCategory ref="ManagedInstallers" /><supportedOn ref="SUPPORTED_Windows10" /><enabledValue><decimal value="1" /></enabledValue><disabledValue><decimal value="0" /></disabledValue><elements><text id="Name" valueName="Name" maxLength="128" required="true" /><text id="Publisher" valueName="Publisher" maxLength="512" required="true" /><text id="Product" valueName="Product" maxLength="255" required="true" /><text id="Binary" valueName="Binary" maxLength="255" required="true" /><text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" /></elements></policy>
-    <policy name="Rule11" class="Machine" displayName="$(string.Rule11)" explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)" key="Software\Policies\ManagedInstallers\Rules\11" valueName="Enabled"><parentCategory ref="ManagedInstallers" /><supportedOn ref="SUPPORTED_Windows10" /><enabledValue><decimal value="1" /></enabledValue><disabledValue><decimal value="0" /></disabledValue><elements><text id="Name" valueName="Name" maxLength="128" required="true" /><text id="Publisher" valueName="Publisher" maxLength="512" required="true" /><text id="Product" valueName="Product" maxLength="255" required="true" /><text id="Binary" valueName="Binary" maxLength="255" required="true" /><text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" /></elements></policy>
-    <policy name="Rule12" class="Machine" displayName="$(string.Rule12)" explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)" key="Software\Policies\ManagedInstallers\Rules\12" valueName="Enabled"><parentCategory ref="ManagedInstallers" /><supportedOn ref="SUPPORTED_Windows10" /><enabledValue><decimal value="1" /></enabledValue><disabledValue><decimal value="0" /></disabledValue><elements><text id="Name" valueName="Name" maxLength="128" required="true" /><text id="Publisher" valueName="Publisher" maxLength="512" required="true" /><text id="Product" valueName="Product" maxLength="255" required="true" /><text id="Binary" valueName="Binary" maxLength="255" required="true" /><text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" /></elements></policy>
-    <policy name="Rule13" class="Machine" displayName="$(string.Rule13)" explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)" key="Software\Policies\ManagedInstallers\Rules\13" valueName="Enabled"><parentCategory ref="ManagedInstallers" /><supportedOn ref="SUPPORTED_Windows10" /><enabledValue><decimal value="1" /></enabledValue><disabledValue><decimal value="0" /></disabledValue><elements><text id="Name" valueName="Name" maxLength="128" required="true" /><text id="Publisher" valueName="Publisher" maxLength="512" required="true" /><text id="Product" valueName="Product" maxLength="255" required="true" /><text id="Binary" valueName="Binary" maxLength="255" required="true" /><text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" /></elements></policy>
-    <policy name="Rule14" class="Machine" displayName="$(string.Rule14)" explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)" key="Software\Policies\ManagedInstallers\Rules\14" valueName="Enabled"><parentCategory ref="ManagedInstallers" /><supportedOn ref="SUPPORTED_Windows10" /><enabledValue><decimal value="1" /></enabledValue><disabledValue><decimal value="0" /></disabledValue><elements><text id="Name" valueName="Name" maxLength="128" required="true" /><text id="Publisher" valueName="Publisher" maxLength="512" required="true" /><text id="Product" valueName="Product" maxLength="255" required="true" /><text id="Binary" valueName="Binary" maxLength="255" required="true" /><text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" /></elements></policy>
-    <policy name="Rule15" class="Machine" displayName="$(string.Rule15)" explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)" key="Software\Policies\ManagedInstallers\Rules\15" valueName="Enabled"><parentCategory ref="ManagedInstallers" /><supportedOn ref="SUPPORTED_Windows10" /><enabledValue><decimal value="1" /></enabledValue><disabledValue><decimal value="0" /></disabledValue><elements><text id="Name" valueName="Name" maxLength="128" required="true" /><text id="Publisher" valueName="Publisher" maxLength="512" required="true" /><text id="Product" valueName="Product" maxLength="255" required="true" /><text id="Binary" valueName="Binary" maxLength="255" required="true" /><text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" /></elements></policy>
-    <policy name="Rule16" class="Machine" displayName="$(string.Rule16)" explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)" key="Software\Policies\ManagedInstallers\Rules\16" valueName="Enabled"><parentCategory ref="ManagedInstallers" /><supportedOn ref="SUPPORTED_Windows10" /><enabledValue><decimal value="1" /></enabledValue><disabledValue><decimal value="0" /></disabledValue><elements><text id="Name" valueName="Name" maxLength="128" required="true" /><text id="Publisher" valueName="Publisher" maxLength="512" required="true" /><text id="Product" valueName="Product" maxLength="255" required="true" /><text id="Binary" valueName="Binary" maxLength="255" required="true" /><text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" /></elements></policy>
-    <policy name="Rule17" class="Machine" displayName="$(string.Rule17)" explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)" key="Software\Policies\ManagedInstallers\Rules\17" valueName="Enabled"><parentCategory ref="ManagedInstallers" /><supportedOn ref="SUPPORTED_Windows10" /><enabledValue><decimal value="1" /></enabledValue><disabledValue><decimal value="0" /></disabledValue><elements><text id="Name" valueName="Name" maxLength="128" required="true" /><text id="Publisher" valueName="Publisher" maxLength="512" required="true" /><text id="Product" valueName="Product" maxLength="255" required="true" /><text id="Binary" valueName="Binary" maxLength="255" required="true" /><text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" /></elements></policy>
-    <policy name="Rule18" class="Machine" displayName="$(string.Rule18)" explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)" key="Software\Policies\ManagedInstallers\Rules\18" valueName="Enabled"><parentCategory ref="ManagedInstallers" /><supportedOn ref="SUPPORTED_Windows10" /><enabledValue><decimal value="1" /></enabledValue><disabledValue><decimal value="0" /></disabledValue><elements><text id="Name" valueName="Name" maxLength="128" required="true" /><text id="Publisher" valueName="Publisher" maxLength="512" required="true" /><text id="Product" valueName="Product" maxLength="255" required="true" /><text id="Binary" valueName="Binary" maxLength="255" required="true" /><text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" /></elements></policy>
-    <policy name="Rule19" class="Machine" displayName="$(string.Rule19)" explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)" key="Software\Policies\ManagedInstallers\Rules\19" valueName="Enabled"><parentCategory ref="ManagedInstallers" /><supportedOn ref="SUPPORTED_Windows10" /><enabledValue><decimal value="1" /></enabledValue><disabledValue><decimal value="0" /></disabledValue><elements><text id="Name" valueName="Name" maxLength="128" required="true" /><text id="Publisher" valueName="Publisher" maxLength="512" required="true" /><text id="Product" valueName="Product" maxLength="255" required="true" /><text id="Binary" valueName="Binary" maxLength="255" required="true" /><text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" /></elements></policy>
-    <policy name="Rule20" class="Machine" displayName="$(string.Rule20)" explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)" key="Software\Policies\ManagedInstallers\Rules\20" valueName="Enabled"><parentCategory ref="ManagedInstallers" /><supportedOn ref="SUPPORTED_Windows10" /><enabledValue><decimal value="1" /></enabledValue><disabledValue><decimal value="0" /></disabledValue><elements><text id="Name" valueName="Name" maxLength="128" required="true" /><text id="Publisher" valueName="Publisher" maxLength="512" required="true" /><text id="Product" valueName="Product" maxLength="255" required="true" /><text id="Binary" valueName="Binary" maxLength="255" required="true" /><text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" /></elements></policy>
+    <policy name="Rule01" class="Machine" displayName="$(string.Rule01)"
+            explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)"
+            key="Software\Policies\ManagedInstallers\Rules\01" valueName="Enabled">
+      <parentCategory ref="ManagedInstallers" />
+      <supportedOn ref="SUPPORTED_Windows10" />
+      <enabledValue>
+        <decimal value="1" />
+      </enabledValue>
+      <disabledValue>
+        <decimal value="0" />
+      </disabledValue>
+      <elements>
+        <text id="Name" valueName="Name" maxLength="128" required="true" />
+        <text id="Publisher" valueName="Publisher" maxLength="512" required="true" />
+        <text id="Product" valueName="Product" maxLength="255" required="true" />
+        <text id="Binary" valueName="Binary" maxLength="255" required="true" />
+        <text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" />
+      </elements>
+    </policy>
+
+    <policy name="Rule02" class="Machine" displayName="$(string.Rule02)"
+            explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)"
+            key="Software\Policies\ManagedInstallers\Rules\02" valueName="Enabled">
+      <parentCategory ref="ManagedInstallers" />
+      <supportedOn ref="SUPPORTED_Windows10" />
+      <enabledValue>
+        <decimal value="1" />
+      </enabledValue>
+      <disabledValue>
+        <decimal value="0" />
+      </disabledValue>
+      <elements>
+        <text id="Name" valueName="Name" maxLength="128" required="true" />
+        <text id="Publisher" valueName="Publisher" maxLength="512" required="true" />
+        <text id="Product" valueName="Product" maxLength="255" required="true" />
+        <text id="Binary" valueName="Binary" maxLength="255" required="true" />
+        <text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" />
+      </elements>
+    </policy>
+
+    <policy name="Rule03" class="Machine" displayName="$(string.Rule03)"
+            explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)"
+            key="Software\Policies\ManagedInstallers\Rules\03" valueName="Enabled">
+      <parentCategory ref="ManagedInstallers" />
+      <supportedOn ref="SUPPORTED_Windows10" />
+      <enabledValue>
+        <decimal value="1" />
+      </enabledValue>
+      <disabledValue>
+        <decimal value="0" />
+      </disabledValue>
+      <elements>
+        <text id="Name" valueName="Name" maxLength="128" required="true" />
+        <text id="Publisher" valueName="Publisher" maxLength="512" required="true" />
+        <text id="Product" valueName="Product" maxLength="255" required="true" />
+        <text id="Binary" valueName="Binary" maxLength="255" required="true" />
+        <text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" />
+      </elements>
+    </policy>
+
+    <policy name="Rule04" class="Machine" displayName="$(string.Rule04)"
+            explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)"
+            key="Software\Policies\ManagedInstallers\Rules\04" valueName="Enabled">
+      <parentCategory ref="ManagedInstallers" />
+      <supportedOn ref="SUPPORTED_Windows10" />
+      <enabledValue>
+        <decimal value="1" />
+      </enabledValue>
+      <disabledValue>
+        <decimal value="0" />
+      </disabledValue>
+      <elements>
+        <text id="Name" valueName="Name" maxLength="128" required="true" />
+        <text id="Publisher" valueName="Publisher" maxLength="512" required="true" />
+        <text id="Product" valueName="Product" maxLength="255" required="true" />
+        <text id="Binary" valueName="Binary" maxLength="255" required="true" />
+        <text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" />
+      </elements>
+    </policy>
+
+    <policy name="Rule05" class="Machine" displayName="$(string.Rule05)"
+            explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)"
+            key="Software\Policies\ManagedInstallers\Rules\05" valueName="Enabled">
+      <parentCategory ref="ManagedInstallers" />
+      <supportedOn ref="SUPPORTED_Windows10" />
+      <enabledValue>
+        <decimal value="1" />
+      </enabledValue>
+      <disabledValue>
+        <decimal value="0" />
+      </disabledValue>
+      <elements>
+        <text id="Name" valueName="Name" maxLength="128" required="true" />
+        <text id="Publisher" valueName="Publisher" maxLength="512" required="true" />
+        <text id="Product" valueName="Product" maxLength="255" required="true" />
+        <text id="Binary" valueName="Binary" maxLength="255" required="true" />
+        <text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" />
+      </elements>
+    </policy>
+
+    <policy name="Rule06" class="Machine" displayName="$(string.Rule06)"
+            explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)"
+            key="Software\Policies\ManagedInstallers\Rules\06" valueName="Enabled">
+      <parentCategory ref="ManagedInstallers" />
+      <supportedOn ref="SUPPORTED_Windows10" />
+      <enabledValue>
+        <decimal value="1" />
+      </enabledValue>
+      <disabledValue>
+        <decimal value="0" />
+      </disabledValue>
+      <elements>
+        <text id="Name" valueName="Name" maxLength="128" required="true" />
+        <text id="Publisher" valueName="Publisher" maxLength="512" required="true" />
+        <text id="Product" valueName="Product" maxLength="255" required="true" />
+        <text id="Binary" valueName="Binary" maxLength="255" required="true" />
+        <text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" />
+      </elements>
+    </policy>
+
+    <policy name="Rule07" class="Machine" displayName="$(string.Rule07)"
+            explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)"
+            key="Software\Policies\ManagedInstallers\Rules\07" valueName="Enabled">
+      <parentCategory ref="ManagedInstallers" />
+      <supportedOn ref="SUPPORTED_Windows10" />
+      <enabledValue>
+        <decimal value="1" />
+      </enabledValue>
+      <disabledValue>
+        <decimal value="0" />
+      </disabledValue>
+      <elements>
+        <text id="Name" valueName="Name" maxLength="128" required="true" />
+        <text id="Publisher" valueName="Publisher" maxLength="512" required="true" />
+        <text id="Product" valueName="Product" maxLength="255" required="true" />
+        <text id="Binary" valueName="Binary" maxLength="255" required="true" />
+        <text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" />
+      </elements>
+    </policy>
+
+    <policy name="Rule08" class="Machine" displayName="$(string.Rule08)"
+            explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)"
+            key="Software\Policies\ManagedInstallers\Rules\08" valueName="Enabled">
+      <parentCategory ref="ManagedInstallers" />
+      <supportedOn ref="SUPPORTED_Windows10" />
+      <enabledValue>
+        <decimal value="1" />
+      </enabledValue>
+      <disabledValue>
+        <decimal value="0" />
+      </disabledValue>
+      <elements>
+        <text id="Name" valueName="Name" maxLength="128" required="true" />
+        <text id="Publisher" valueName="Publisher" maxLength="512" required="true" />
+        <text id="Product" valueName="Product" maxLength="255" required="true" />
+        <text id="Binary" valueName="Binary" maxLength="255" required="true" />
+        <text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" />
+      </elements>
+    </policy>
+
+    <policy name="Rule09" class="Machine" displayName="$(string.Rule09)"
+            explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)"
+            key="Software\Policies\ManagedInstallers\Rules\09" valueName="Enabled">
+      <parentCategory ref="ManagedInstallers" />
+      <supportedOn ref="SUPPORTED_Windows10" />
+      <enabledValue>
+        <decimal value="1" />
+      </enabledValue>
+      <disabledValue>
+        <decimal value="0" />
+      </disabledValue>
+      <elements>
+        <text id="Name" valueName="Name" maxLength="128" required="true" />
+        <text id="Publisher" valueName="Publisher" maxLength="512" required="true" />
+        <text id="Product" valueName="Product" maxLength="255" required="true" />
+        <text id="Binary" valueName="Binary" maxLength="255" required="true" />
+        <text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" />
+      </elements>
+    </policy>
+
+    <policy name="Rule10" class="Machine" displayName="$(string.Rule10)"
+            explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)"
+            key="Software\Policies\ManagedInstallers\Rules\10" valueName="Enabled">
+      <parentCategory ref="ManagedInstallers" />
+      <supportedOn ref="SUPPORTED_Windows10" />
+      <enabledValue>
+        <decimal value="1" />
+      </enabledValue>
+      <disabledValue>
+        <decimal value="0" />
+      </disabledValue>
+      <elements>
+        <text id="Name" valueName="Name" maxLength="128" required="true" />
+        <text id="Publisher" valueName="Publisher" maxLength="512" required="true" />
+        <text id="Product" valueName="Product" maxLength="255" required="true" />
+        <text id="Binary" valueName="Binary" maxLength="255" required="true" />
+        <text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" />
+      </elements>
+    </policy>
+
+    <policy name="Rule11" class="Machine" displayName="$(string.Rule11)"
+            explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)"
+            key="Software\Policies\ManagedInstallers\Rules\11" valueName="Enabled">
+      <parentCategory ref="ManagedInstallers" />
+      <supportedOn ref="SUPPORTED_Windows10" />
+      <enabledValue>
+        <decimal value="1" />
+      </enabledValue>
+      <disabledValue>
+        <decimal value="0" />
+      </disabledValue>
+      <elements>
+        <text id="Name" valueName="Name" maxLength="128" required="true" />
+        <text id="Publisher" valueName="Publisher" maxLength="512" required="true" />
+        <text id="Product" valueName="Product" maxLength="255" required="true" />
+        <text id="Binary" valueName="Binary" maxLength="255" required="true" />
+        <text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" />
+      </elements>
+    </policy>
+
+    <policy name="Rule12" class="Machine" displayName="$(string.Rule12)"
+            explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)"
+            key="Software\Policies\ManagedInstallers\Rules\12" valueName="Enabled">
+      <parentCategory ref="ManagedInstallers" />
+      <supportedOn ref="SUPPORTED_Windows10" />
+      <enabledValue>
+        <decimal value="1" />
+      </enabledValue>
+      <disabledValue>
+        <decimal value="0" />
+      </disabledValue>
+      <elements>
+        <text id="Name" valueName="Name" maxLength="128" required="true" />
+        <text id="Publisher" valueName="Publisher" maxLength="512" required="true" />
+        <text id="Product" valueName="Product" maxLength="255" required="true" />
+        <text id="Binary" valueName="Binary" maxLength="255" required="true" />
+        <text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" />
+      </elements>
+    </policy>
+
+    <policy name="Rule13" class="Machine" displayName="$(string.Rule13)"
+            explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)"
+            key="Software\Policies\ManagedInstallers\Rules\13" valueName="Enabled">
+      <parentCategory ref="ManagedInstallers" />
+      <supportedOn ref="SUPPORTED_Windows10" />
+      <enabledValue>
+        <decimal value="1" />
+      </enabledValue>
+      <disabledValue>
+        <decimal value="0" />
+      </disabledValue>
+      <elements>
+        <text id="Name" valueName="Name" maxLength="128" required="true" />
+        <text id="Publisher" valueName="Publisher" maxLength="512" required="true" />
+        <text id="Product" valueName="Product" maxLength="255" required="true" />
+        <text id="Binary" valueName="Binary" maxLength="255" required="true" />
+        <text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" />
+      </elements>
+    </policy>
+
+    <policy name="Rule14" class="Machine" displayName="$(string.Rule14)"
+            explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)"
+            key="Software\Policies\ManagedInstallers\Rules\14" valueName="Enabled">
+      <parentCategory ref="ManagedInstallers" />
+      <supportedOn ref="SUPPORTED_Windows10" />
+      <enabledValue>
+        <decimal value="1" />
+      </enabledValue>
+      <disabledValue>
+        <decimal value="0" />
+      </disabledValue>
+      <elements>
+        <text id="Name" valueName="Name" maxLength="128" required="true" />
+        <text id="Publisher" valueName="Publisher" maxLength="512" required="true" />
+        <text id="Product" valueName="Product" maxLength="255" required="true" />
+        <text id="Binary" valueName="Binary" maxLength="255" required="true" />
+        <text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" />
+      </elements>
+    </policy>
+
+    <policy name="Rule15" class="Machine" displayName="$(string.Rule15)"
+            explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)"
+            key="Software\Policies\ManagedInstallers\Rules\15" valueName="Enabled">
+      <parentCategory ref="ManagedInstallers" />
+      <supportedOn ref="SUPPORTED_Windows10" />
+      <enabledValue>
+        <decimal value="1" />
+      </enabledValue>
+      <disabledValue>
+        <decimal value="0" />
+      </disabledValue>
+      <elements>
+        <text id="Name" valueName="Name" maxLength="128" required="true" />
+        <text id="Publisher" valueName="Publisher" maxLength="512" required="true" />
+        <text id="Product" valueName="Product" maxLength="255" required="true" />
+        <text id="Binary" valueName="Binary" maxLength="255" required="true" />
+        <text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" />
+      </elements>
+    </policy>
+
+    <policy name="Rule16" class="Machine" displayName="$(string.Rule16)"
+            explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)"
+            key="Software\Policies\ManagedInstallers\Rules\16" valueName="Enabled">
+      <parentCategory ref="ManagedInstallers" />
+      <supportedOn ref="SUPPORTED_Windows10" />
+      <enabledValue>
+        <decimal value="1" />
+      </enabledValue>
+      <disabledValue>
+        <decimal value="0" />
+      </disabledValue>
+      <elements>
+        <text id="Name" valueName="Name" maxLength="128" required="true" />
+        <text id="Publisher" valueName="Publisher" maxLength="512" required="true" />
+        <text id="Product" valueName="Product" maxLength="255" required="true" />
+        <text id="Binary" valueName="Binary" maxLength="255" required="true" />
+        <text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" />
+      </elements>
+    </policy>
+
+    <policy name="Rule17" class="Machine" displayName="$(string.Rule17)"
+            explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)"
+            key="Software\Policies\ManagedInstallers\Rules\17" valueName="Enabled">
+      <parentCategory ref="ManagedInstallers" />
+      <supportedOn ref="SUPPORTED_Windows10" />
+      <enabledValue>
+        <decimal value="1" />
+      </enabledValue>
+      <disabledValue>
+        <decimal value="0" />
+      </disabledValue>
+      <elements>
+        <text id="Name" valueName="Name" maxLength="128" required="true" />
+        <text id="Publisher" valueName="Publisher" maxLength="512" required="true" />
+        <text id="Product" valueName="Product" maxLength="255" required="true" />
+        <text id="Binary" valueName="Binary" maxLength="255" required="true" />
+        <text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" />
+      </elements>
+    </policy>
+
+    <policy name="Rule18" class="Machine" displayName="$(string.Rule18)"
+            explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)"
+            key="Software\Policies\ManagedInstallers\Rules\18" valueName="Enabled">
+      <parentCategory ref="ManagedInstallers" />
+      <supportedOn ref="SUPPORTED_Windows10" />
+      <enabledValue>
+        <decimal value="1" />
+      </enabledValue>
+      <disabledValue>
+        <decimal value="0" />
+      </disabledValue>
+      <elements>
+        <text id="Name" valueName="Name" maxLength="128" required="true" />
+        <text id="Publisher" valueName="Publisher" maxLength="512" required="true" />
+        <text id="Product" valueName="Product" maxLength="255" required="true" />
+        <text id="Binary" valueName="Binary" maxLength="255" required="true" />
+        <text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" />
+      </elements>
+    </policy>
+
+    <policy name="Rule19" class="Machine" displayName="$(string.Rule19)"
+            explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)"
+            key="Software\Policies\ManagedInstallers\Rules\19" valueName="Enabled">
+      <parentCategory ref="ManagedInstallers" />
+      <supportedOn ref="SUPPORTED_Windows10" />
+      <enabledValue>
+        <decimal value="1" />
+      </enabledValue>
+      <disabledValue>
+        <decimal value="0" />
+      </disabledValue>
+      <elements>
+        <text id="Name" valueName="Name" maxLength="128" required="true" />
+        <text id="Publisher" valueName="Publisher" maxLength="512" required="true" />
+        <text id="Product" valueName="Product" maxLength="255" required="true" />
+        <text id="Binary" valueName="Binary" maxLength="255" required="true" />
+        <text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" />
+      </elements>
+    </policy>
+
+    <policy name="Rule20" class="Machine" displayName="$(string.Rule20)"
+            explainText="$(string.Rule_Help)" presentation="$(presentation.RuleOptions)"
+            key="Software\Policies\ManagedInstallers\Rules\20" valueName="Enabled">
+      <parentCategory ref="ManagedInstallers" />
+      <supportedOn ref="SUPPORTED_Windows10" />
+      <enabledValue>
+        <decimal value="1" />
+      </enabledValue>
+      <disabledValue>
+        <decimal value="0" />
+      </disabledValue>
+      <elements>
+        <text id="Name" valueName="Name" maxLength="128" required="true" />
+        <text id="Publisher" valueName="Publisher" maxLength="512" required="true" />
+        <text id="Product" valueName="Product" maxLength="255" required="true" />
+        <text id="Binary" valueName="Binary" maxLength="255" required="true" />
+        <text id="MinimumVersion" valueName="MinimumVersion" maxLength="32" required="true" />
+      </elements>
+    </policy>
   </policies>
 </policyDefinitions>
