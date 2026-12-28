@@ -2,6 +2,20 @@
 
 This page describes the default Policy mode. To deploy without importing an ADMX, follow [Embedded configuration](embedded-configuration.md) and continue at step 3.
 
+## Preflight: confirm policy ownership
+
+Before creating a template or remediation assignment, confirm all of the following:
+
+| Check | Why it matters |
+| --- | --- |
+| **Existing Managed Installer policies** | Intune can separately designate the Intune Management Extension (IME) as a Managed Installer. This toolkit reconciles the complete local MI collection and should not be assumed compatible with the native IME policy or another GPO/MDM owner. |
+| **App Control policy** | Managed Installer origin is only considered if a separately deployed App Control policy enables option **13**. Prefer an audit-first test. |
+| **Trusted process** | Collect the publisher, product, binary, and version from the actual signed executable. Review its privilege level, update channel, command-line inputs, and user-writable paths. |
+| **Install location** | Windows honors Managed Installer origin claims on the **Windows OS volume** only. Files on other volumes require another applicable App Control allow rule. |
+| **Pilot and rollback** | Save the existing AppLocker and App Control configuration. Test installation, rule removal, and recovery on representative devices before broad assignment. |
+
+See the [architecture and ownership guide](architecture.md), [security policy](../SECURITY.md), and [Microsoft's Managed Installer reference](https://learn.microsoft.com/windows/security/application-security/application-control/app-control-for-business/design/configure-authorized-apps-deployed-with-a-managed-installer).
+
 ## 1. Import the Administrative Template
 
 In the Intune admin center:
@@ -35,11 +49,14 @@ Create an Intune Remediation with:
 
 Use a conservative schedule during the pilot. A daily schedule is normally sufficient after deployment stabilizes.
 
+> [!CAUTION]
+> Do not deploy the toolkit's remediation to devices where an existing Managed Installer policy source has not been reviewed. The remediation may remove other **local** Managed Installer rules, and a conflicting effective policy source can repeatedly reintroduce rules.
+
 Both uploaded scripts must use the same `$configurationMode`. In Embedded mode, also verify that the configuration version and fingerprint reported by both scripts match.
 
 ## 4. App Control prerequisite
 
-The App Control base policy must include rule option 13, **Enabled: Managed Installer**. The AppLocker policy only enables tracking and identifies trusted installer processes; it doesn't make App Control consume the resulting origin information by itself.
+The deployed App Control for Business policy configuration must enable rule option **13 — Enabled: Managed Installer**. This option is separate from the AppLocker configuration that identifies the installer processes and enables tracking. Deploy an App Control policy in **audit mode** before enforcing it, and verify any needed explicit allow rules for already-installed software, drivers, and other software that does not receive eligible origin claims.
 
 ## 5. Pilot validation
 
@@ -52,7 +69,19 @@ Validate at least:
 5. minimum-version enforcement;
 6. per-slot `Not Configured`, `Enabled`, and `Disabled` behavior;
 7. application installation and subsequent update behavior;
-8. AppLocker and Code Integrity event logs.
+8. AppLocker and Code Integrity event logs;
+9. an app installed **before** tracking was enabled (it should not gain a retroactive Managed Installer origin claim);
+10. installation to the Windows OS volume versus a non-OS volume;
+11. self-update and child-process behavior, including whether the installer launches the app at the end of installation;
+12. coexistence with any built-in Intune IME Managed Installer or GPO/MDM AppLocker source.
+
+For the origin-claim check, install a fresh pilot app and run:
+
+```powershell
+fsutil.exe file queryEA "C:\Program Files\Example Application\Application.exe"
+```
+
+Look for `$KERNEL.SMARTLOCKER.ORIGINCLAIM` and use the [Microsoft technical reference](https://learn.microsoft.com/windows/security/application-security/application-control/app-control-for-business/operations/configure-appcontrol-managed-installer) to interpret its bytes. An origin claim alone does **not** prove that App Control will authorize execution; confirm audit or enforcement decisions separately. See [troubleshooting](troubleshooting.md) for a diagnostic matrix.
 
 ## Updating rule details
 
