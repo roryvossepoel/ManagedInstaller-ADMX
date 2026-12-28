@@ -6,9 +6,9 @@ This page describes the default Policy mode. To deploy without importing an ADMX
 
 In the Intune admin center:
 
-1. Go to **Devices > Configuration > Import ADMX**.
-2. Import `admx/ManagedInstallers.admx`.
-3. Import `admx/en-US/ManagedInstallers.adml` as its language resource.
+1. Go to **Devices > Manage devices > Configuration > Import ADMX**.
+2. Upload `admx/ManagedInstallers.admx` together with `admx/en-US/ManagedInstallers.adml` as the language resource.
+3. Select `en-US`, review the import and confirm.
 4. Wait until the import reports **Available**.
 
 ## 2. Create the configuration profile
@@ -56,4 +56,20 @@ Validate at least:
 
 ## Updating rule details
 
-Change the assigned slot values and let remediation reconcile the same stable slot ID. The scripts and ADMX do not need an update when a vendor changes publisher metadata or a recommended minimum version. Reimport the ADMX only when its policy schema changes.
+Change the assigned slot values and let remediation reconcile the same stable slot ID. The scripts and ADMX do not need an update when a vendor changes publisher metadata or a recommended minimum version. The ADMX does not perform executable signature validation; the scripts validate the configured values, and production binaries must be verified before trust is granted.
+
+## Replacing an existing imported template
+
+Intune cannot import a second copy of this template with the same namespace while the original is registered. An ADML-only text improvement does not require existing tenants to reimport anything to continue operating, and the polished source retains the same namespace, slot names, and registry mappings.
+
+To adopt an updated ADMX/ADML pair in a tenant that already uses it:
+
+1. Inventory and export the configured 20-slot values and the profile assignments. Confirm which devices rely on them.
+2. Use a test tenant or pilot to verify the updated template before altering production.
+3. During a coordinated change, delete profiles that reference the existing imported template and then delete that template. Be aware this can withdraw registry configuration; keep the remediation in place and plan for its reconciliation behavior.
+4. Import the new ADMX/ADML pair and recreate the device profile and assignments using the backed-up values.
+5. Verify the policy registry values and the effective AppLocker Managed Installer rules, then confirm normal detection results.
+
+Do **not** remove both the template profile and the remediation simultaneously: rules already written to the local AppLocker policy may otherwise remain. Using a different versioned namespace is possible for a future breaking schema, but side-by-side profiles writing the same registry locations can conflict.
+
+Microsoft reference: [Replace existing ADMX files](https://learn.microsoft.com/intune/intune-service/configuration/administrative-templates-import-custom#replace-existing-admx-files).
