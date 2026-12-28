@@ -44,4 +44,4 @@ The configuration source describes **which installer processes to track**. Detec
 
 [Microsoft Managed Installer documentation](https://learn.microsoft.com/windows/security/application-security/application-control/app-control-for-business/design/configure-authorized-apps-deployed-with-a-managed-installer) · [Microsoft technical reference](https://learn.microsoft.com/windows/security/application-security/application-control/app-control-for-business/operations/configure-appcontrol-managed-installer) · [Acknowledgements and additional reading](resources-and-acknowledgements.md)
 
-All repository diagrams are self-contained, editable SVGs in [`docs/images`](images/). They use the same visual approach as the project's banner and do not depend on externally hosted assets.
+All repository diagrams are self-contained, editable SVGs in [`docs/images`](images/). See the [visual identity and diagram conventions](visual-style.md) for the asset index and styling guidelines. No externally hosted artwork is required.
