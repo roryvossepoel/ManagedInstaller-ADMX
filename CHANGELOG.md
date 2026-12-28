@@ -11,6 +11,7 @@ The project follows [Semantic Versioning](https://semver.org/). Git tags use the
 - Redesign the GitHub README with release/CI badges, a concise feature and mode overview, and a Mermaid end-to-end trust-flow visualization.
 - Add Mermaid control-plane, origin-based authorization, and reconciliation diagrams in the technical documentation.
 - Add deployment preflight checks and a troubleshooting decision matrix for common origin-claim and policy-conflict scenarios.
+- Add offline CI checks for relative Markdown links and Mermaid diagram block structure.
 
 ### Changed
 
